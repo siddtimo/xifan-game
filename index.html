@@ -5,6 +5,12 @@
 <meta name="description" content="XIFAN: an original browser open-world driving game. Explore Neon City, drive, walk, complete missions, outrun the heat.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05060f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="XIFAN"><meta name="application-name" content="XIFAN">
+<meta name="msapplication-TileColor" content="#05060f">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head><body>
@@ -62,6 +68,7 @@
       <button id="settingsBtn">⚙ Settings</button>
       <button id="gyroBtn">🧭 Enable Gyro Steering</button>
       <button id="howBtn">🎮 Controls</button>
+      <button id="installBtn" class="hidden">⬇ Install App</button>
     </div>
     <div id="how" class="hidden">
       <b>WASD / Arrows</b> move &amp; drive · <b>Shift</b> sprint / boost · <b>Space</b> handbrake / jump<br>
@@ -69,6 +76,7 @@
       <b>N</b> day/night · <b>R</b> rain · <b>P / Esc</b> pause · Mouse drag = look around<br>
       Phone/tablet: left joystick to walk/steer, GAS/BRAKE pedals, 🚗 enter car, 🎯 job, ⏸ pause, drag screen to look, optional tilt-to-steer gyro.
     </div>
+    <div id="installHelp" class="hidden"></div>
     <p class="foot">Built for phone, tablet &amp; desktop · Landscape recommended · Headphones 🔊</p>
   </div>
 </div>
@@ -114,4 +122,5 @@
 <script src="src/world/streaming.js"></script>
 <script src="src/wanted/wanted-system.js"></script>
 <script src="game.js"></script>
+<script src="pwa.js"></script>
 </body></html>

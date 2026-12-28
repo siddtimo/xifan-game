@@ -19,6 +19,9 @@ xifan-game/
     world/streaming.js        spatial registration + distance culling
     wanted/wanted-system.js   heat level, decay, police count
   ARCHITECTURE.md       this file
+  manifest.webmanifest  PWA install metadata + icons/
+  service-worker.js     offline app-shell cache
+  pwa.js                install prompt + iOS instructions
 ```
 
 Modules are classic scripts loaded before `game.js`, attaching to the
@@ -83,10 +86,41 @@ quality, colour grade, effects, densities, gyro/sound/shadows/rain.
 - **Step 6 — Systems**: save/profile (localStorage), economy/shops,
   garage + vehicle ownership, weather fronts, photo mode.
 - **Step 7 — Platform**: ES modules + TypeScript, asset pipeline,
-  PWA install, gamepad, optional multiplayer relay.
+  gamepad, optional multiplayer relay. (PWA install: done.)
 
 ## Honest limits
 
 Stylised low-poly browser sandbox with simple AI and arcade physics —
 not GTA V photorealism, story campaign, or multiplayer. Architecture is
 structured so each system can deepen without rewriting the others.
+
+## RAGE-like layers → XIFAN (Three.js) equivalents
+
+We cannot use Rockstar's proprietary RAGE engine, assets, or tools. This is
+the honest web equivalent of each layer:
+
+| Layer (AAA console) | XIFAN equivalent |
+|---|---|
+| Core engine (RAGE) | Three.js (WebGL) + modular `src/` systems, composition root `game.js` |
+| Runtime languages (C++/HLSL/Assembly) | JavaScript + GLSL via Three.js shaders/materials, ACES tone mapping |
+| World streaming (NVMe + Simulation LOD) | `src/world/streaming.js` distance culling (240–600 m by quality) + instancing; service-worker cache for instant repeat loads |
+| Graphics/upscaling (hybrid RT + PSSR) | Fake bloom glow sprites, wet-road sheen, fog, colour-grade presets, pixel-ratio scaling by quality (no ray tracing) |
+| Physics/animation (Euphoria-style) | Arcade vehicle model `src/vehicle/`, character controller `src/character/`, simple collision/sparks (no ragdoll yet) |
+| 3D art & MoCap (Maya/Houdini) | Procedural geometry + original canvas-texture billboards/posters, generated icons |
+| Internal tools (Python/C#) | Node syntax/headless module tests, Python icon generation |
+| Version control (Perforce + Git) | Git + GitHub (small text assets, no binary locking needed) |
+| Platforms (console) | One PWA: phone, tablet, Mac, Windows, web — same URL |
+
+## Install XIFAN as an app (PWA)
+
+Live: https://xifan-game.vercel.app — or tap **⬇ Install App** in the menu.
+
+- **Android (Chrome/Edge):** open link → menu ⋮ → **Install app** → Install.
+- **iPhone/iPad (Safari):** open link → **Share ⬆** → **Add to Home Screen** → Add.
+- **Windows (Chrome/Edge):** open link → install icon in address bar, or menu ⋯ → **Apps → Install XIFAN**.
+- **Mac (Chrome/Edge):** same as Windows. **Mac Safari:** **File → Add to Dock**.
+- **Web (no install):** just open the link and press PLAY.
+
+Installed app runs full-screen/standalone, landscape, with its own XIFAN
+icon, and the app shell is cached for offline repeat launches (first load
+needs internet for Three.js CDN, which is then cached too).

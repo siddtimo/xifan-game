@@ -159,3 +159,6 @@ body[data-grade="vivid"] #vignette{background:radial-gradient(ellipse at center,
  box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 42px rgba(255,46,136,.22),inset 0 0 60px rgba(0,229,255,.06)}
 #logo,#stars,#money{text-shadow:0 0 14px rgba(255,46,136,.45),0 2px 6px #000}
 @media (prefers-reduced-motion:reduce){#grain{animation:none}}
+
+#installBtn{background:linear-gradient(90deg,#ff2daa,#7b2dff);color:#fff;border-color:#ff7ad1}
+#installHelp{margin-top:12px;padding:10px 12px;border:1px solid rgba(0,235,255,.45);border-radius:12px;background:rgba(0,20,40,.55);font-size:14px;line-height:1.5;text-align:left}
