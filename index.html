@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>XIFAN — Neon City Open World</title>
+<meta name="description" content="XIFAN: an original browser open-world driving game. Explore Neon City, drive, walk, complete missions, outrun the heat.">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head><body>
+<canvas id="game"></canvas>
+<div id="vignette"></div><div id="damage"></div>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="logo">XIFAN</div>
+    <div id="stars" title="Wanted level">☆☆☆☆☆</div>
+    <div id="money">$500</div>
+    <div id="clock">18:30</div>
+  </div>
+  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="mission"><b id="missionTitle">Free Roam</b><span id="missionText">Explore Neon City. Press M for a job.</span><span id="missionDist"></span></div>
+  <div id="stats">
+    <div class="bar"><label>HP</label><div class="track"><div id="hpFill"></div></div></div>
+    <div class="bar"><label>ARM</label><div class="track"><div id="armFill"></div></div></div>
+    <div id="speed">0 <small>km/h</small></div>
+    <div id="modeLabel">ON FOOT</div>
+  </div>
+  <div id="prompt"></div>
+  <div id="toast"></div>
+  <div id="crosshair">+</div>
+</div>
+
+<div id="touch" class="hidden">
+  <div class="tcluster left">
+    <button data-k="left">◀</button><button data-k="right">▶</button>
+  </div>
+  <div class="tcluster right">
+    <button data-k="up" class="big">▲</button><button data-k="down" class="big">▼</button>
+  </div>
+  <div class="tcluster actions">
+    <button id="tEnter">🚗</button><button id="tHorn">📣</button><button id="tCam">🎥</button>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="panel">
+    <h1>XIFAN</h1><p class="sub">NEON CITY · OPEN WORLD</p>
+    <p class="desc">An original browser open-world game. Drive, walk, take jobs, collect cash, dodge traffic — and don't get caught.</p>
+    <button id="playBtn" class="primary">▶ PLAY</button>
+    <div class="row">
+      <button id="settingsBtn">⚙ Settings</button>
+      <button id="gyroBtn">🧭 Enable Gyro Steering</button>
+      <button id="howBtn">🎮 Controls</button>
+    </div>
+    <div id="how" class="hidden">
+      <b>WASD / Arrows</b> move &amp; drive · <b>Shift</b> sprint / boost · <b>Space</b> handbrake / jump<br>
+      <b>F</b> enter / exit car · <b>C</b> camera · <b>H</b> horn · <b>M</b> new mission<br>
+      <b>N</b> day/night · <b>R</b> rain · <b>P / Esc</b> pause · Mouse drag = look around<br>
+      Mobile: on-screen pedals + tilt phone to steer (gyro).
+    </div>
+    <p class="foot">Best on desktop Chrome · Works on mobile · Headphones recommended 🔊</p>
+  </div>
+</div>
+
+<div id="settings" class="hidden">
+  <div class="panel">
+    <h2>⚙ Settings</h2>
+    <label>Graphics quality
+      <select id="sQuality"><option value="low">Low (fast)</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+    <label>Field of view <span id="fovVal">68</span><input id="sFov" type="range" min="50" max="100" value="68"></label>
+    <label>Steering sensitivity <span id="sensVal">1.0</span><input id="sSens" type="range" min="40" max="200" value="100"></label>
+    <label>Traffic density <span id="trafVal">60%</span><input id="sTraffic" type="range" min="0" max="100" value="60"></label>
+    <label>Pedestrians <span id="pedVal">60%</span><input id="sPeds" type="range" min="0" max="100" value="60"></label>
+    <label>Time of day <span id="timeVal">18:30</span><input id="sTime" type="range" min="0" max="1439" value="1110"></label>
+    <div class="checks">
+      <label><input type="checkbox" id="sGyro"> Gyroscope steering</label>
+      <label><input type="checkbox" id="sSound" checked> Sound</label>
+      <label><input type="checkbox" id="sShadows" checked> Shadows</label>
+      <label><input type="checkbox" id="sRain"> Rain</label>
+      <label><input type="checkbox" id="sCycle" checked> Day/night cycle</label>
+      <label><input type="checkbox" id="sMinimap" checked> Minimap</label>
+    </div>
+    <div class="row"><button id="settingsClose" class="primary">Done</button></div>
+  </div>
+</div>
+
+<div id="pause" class="hidden">
+  <div class="panel"><h2>⏸ Paused</h2>
+    <button id="resumeBtn" class="primary">▶ Resume</button>
+    <div class="row"><button id="pauseSettings">⚙ Settings</button><button id="respawnBtn">↺ Respawn</button></div>
+  </div>
+</div>
+
+<div id="wasted" class="hidden"><h1>WASTED</h1><p id="wastedText"></p><button id="wastedBtn" class="primary">Respawn</button></div>
+
+<script src="game.js"></script>
+</body></html>
