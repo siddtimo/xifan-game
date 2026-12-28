@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>XIFAN — Neon City Open World</title>
 <meta name="description" content="XIFAN: an original browser open-world driving game. Explore Neon City, drive, walk, complete missions, outrun the heat.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05060f">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head><body>
@@ -29,17 +31,27 @@
   <div id="crosshair">+</div>
 </div>
 
-<div id="touch" class="hidden">
-  <div class="tcluster left">
-    <button data-k="left">◀</button><button data-k="right">▶</button>
+<div id="touch" class="hidden" aria-label="Touch controls">
+  <div id="joy" aria-label="Move / steer joystick"><div id="joyKnob"></div><span id="joyLabel">MOVE</span></div>
+  <div class="pedals">
+    <button data-k="up" class="pedal gas" aria-label="Accelerate / move forward">▲<small>GAS</small></button>
+    <button data-k="down" class="pedal brake" aria-label="Brake / reverse">▼<small>BRAKE</small></button>
   </div>
-  <div class="tcluster right">
-    <button data-k="up" class="big">▲</button><button data-k="down" class="big">▼</button>
+  <div class="steerBtns">
+    <button data-k="left" aria-label="Steer left">◀</button>
+    <button data-k="right" aria-label="Steer right">▶</button>
   </div>
   <div class="tcluster actions">
-    <button id="tEnter">🚗</button><button id="tHorn">📣</button><button id="tCam">🎥</button>
+    <button id="tEnter" aria-label="Enter or exit car">🚗<small>CAR</small></button>
+    <button id="tBoost" data-hold="ShiftLeft" aria-label="Boost / sprint">🚀<small>BOOST</small></button>
+    <button id="tHand" data-hold="Space" aria-label="Handbrake">✋<small>BRAKE</small></button>
+    <button id="tMission" aria-label="New mission">🎯<small>JOB</small></button>
+    <button id="tCam" aria-label="Camera">🎥<small>CAM</small></button>
+    <button id="tHorn" aria-label="Horn">📣<small>HORN</small></button>
   </div>
+  <button id="tPause" aria-label="Pause">⏸</button>
 </div>
+<div id="rotateHint" class="hidden">↻ Tip: landscape plays best — but portrait works too.</div>
 
 <div id="menu">
   <div class="panel">
@@ -55,9 +67,9 @@
       <b>WASD / Arrows</b> move &amp; drive · <b>Shift</b> sprint / boost · <b>Space</b> handbrake / jump<br>
       <b>F</b> enter / exit car · <b>C</b> camera · <b>H</b> horn · <b>M</b> new mission<br>
       <b>N</b> day/night · <b>R</b> rain · <b>P / Esc</b> pause · Mouse drag = look around<br>
-      Mobile: on-screen pedals + tilt phone to steer (gyro).
+      Phone/tablet: left joystick to walk/steer, GAS/BRAKE pedals, 🚗 enter car, 🎯 job, ⏸ pause, drag screen to look, optional tilt-to-steer gyro.
     </div>
-    <p class="foot">Best on desktop Chrome · Works on mobile · Headphones recommended 🔊</p>
+    <p class="foot">Built for phone, tablet &amp; desktop · Landscape recommended · Headphones 🔊</p>
   </div>
 </div>
 

@@ -1,5 +1,15 @@
 'use strict';
 /* XIFAN — original open-world browser game. No GTA assets/code. */
+if(typeof THREE==='undefined'){
+ document.addEventListener('DOMContentLoaded',()=>{
+  const d=document.querySelector('.desc');
+  if(d)d.innerHTML='⚠️ Could not load the 3D engine. Check your connection and reload the page.';
+  const b=document.getElementById('playBtn');if(b){b.textContent='↻ Reload';b.onclick=()=>location.reload();}
+ });
+ throw new Error('Three.js failed to load');
+}
+const IS_TOUCH=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||navigator.maxTouchPoints>0||'ontouchstart' in window;
+const IS_SMALL=Math.min(innerWidth,innerHeight)<820;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -7,14 +17,16 @@ const randi=(a,b)=>Math.floor(rand(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const dist2=(a,b)=>{const dx=a.x-b.x,dz=a.z-b.z;return dx*dx+dz*dz;};
 
-const S={playing:false,paused:false,quality:'medium',fov:68,sens:1,traffic:.6,peds:.6,
- gyro:false,sound:true,shadows:true,rain:false,cycle:true,minimap:true,
+const S={playing:false,paused:false,quality:IS_TOUCH?'low':'medium',fov:68,sens:1,traffic:IS_TOUCH?.35:.6,peds:IS_TOUCH?.35:.6,
+ gyro:false,sound:true,shadows:!IS_TOUCH,rain:false,cycle:true,minimap:true,
  money:500,hp:100,arm:60,wanted:0,wantedTimer:0,time:1110,mode:'foot',cam:0,mission:null};
 const WORLD=520, BLOCK=64, ROAD=18;
 let scene,camera,renderer,sun,hemi,moonLight,skyMat,rainPts,clock;
 let buildings=[],colliders=[],traffic=[],peds=[],pickups=[],police=[],props=[];
 let player,playerCar,headlight,beacon;
-const keys={};let gyroSteer=0,lookYaw=0,lookPitch=0,dragging=false,lastPX=0,lastPY=0;
+const keys={};let gyroSteer=0,gyroNeutral=null,lookYaw=0,lookPitch=0,dragging=false,lastPX=0,lastPY=0;
+let joyX=0,joyY=0;const viewW=()=>Math.round((window.visualViewport&&visualViewport.width)||innerWidth);
+const viewH=()=>Math.round((window.visualViewport&&visualViewport.height)||innerHeight);
 let audioCtx=null,engineOsc=null,engineGain=null;
 
 /* ---------- audio (synth) ---------- */
@@ -107,13 +119,13 @@ function makePerson(shirt,pants){
 function buildCity(){
  scene=new THREE.Scene();
  scene.fog=new THREE.Fog(0x1a2340,120,620);
- camera=new THREE.PerspectiveCamera(S.fov,innerWidth/innerHeight,.1,1600);
- renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true});
- renderer.setSize(innerWidth,innerHeight);applyQuality();
+ camera=new THREE.PerspectiveCamera(S.fov,viewW()/viewH(),.1,1600);
+ renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:!IS_TOUCH,powerPreference:'high-performance'});
+ renderer.setSize(viewW(),viewH());applyQuality();
  renderer.shadowMap.enabled=S.shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  hemi=new THREE.HemisphereLight(0xbfd9ff,0x2a2135,.75);scene.add(hemi);
  sun=new THREE.DirectionalLight(0xffe3b3,1.15);sun.castShadow=true;
- sun.shadow.mapSize.set(2048,2048);
+ sun.shadow.mapSize.set(IS_TOUCH?1024:2048,IS_TOUCH?1024:2048);
  sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;
  sun.shadow.camera.far=700;scene.add(sun);scene.add(sun.target);
  moonLight=new THREE.DirectionalLight(0x8fb4ff,.0);scene.add(moonLight);
@@ -264,7 +276,8 @@ function applyDensity(){
  peds.forEach((p,i)=>p.visible=i<Math.round(peds.length*S.peds));
 }
 function applyQuality(){
- const pr={low:1,medium:Math.min(devicePixelRatio,1.5),high:Math.min(devicePixelRatio,2),ultra:Math.min(devicePixelRatio,2.5)}[S.quality];
+ const dpr=devicePixelRatio||1;
+ const pr={low:Math.min(dpr,1.25),medium:Math.min(dpr,1.5),high:Math.min(dpr,2),ultra:Math.min(dpr,2.5)}[S.quality];
  if(renderer)renderer.setPixelRatio(pr);
  if(sun)sun.castShadow=S.shadows&&S.quality!=='low';
  if(renderer)renderer.shadowMap.enabled=S.shadows&&S.quality!=='low';
@@ -310,7 +323,7 @@ function missionStep(dt){
  $('missionDist').textContent=`📍 ${Math.round(d)}m · ⏱ ${Math.max(0,Math.ceil(m.time))}s · 💰 $${m.reward}`;
  beacon.rotation.y+=dt*1.5;
  if(m.time<=0){toast('Job failed — too slow','#ff5252');S.mission=null;beacon.visible=false;
-   $('missionTitle').textContent='Free Roam';$('missionText').textContent='Press M for a new job.';$('missionDist').textContent='';return;}
+   $('missionTitle').textContent='Free Roam';$('missionText').textContent=IS_TOUCH?'Tap 🎯 JOB for a new job.':'Press M for a new job.';$('missionDist').textContent='';return;}
  if(d<6){
    if(m.stage===0&&(m.t.includes('Taxi')||m.t.includes('Package'))){
      m.stage=1;m.x=roadCoord()+rand(-4,4);m.z=rand(-230,230);m.time+=90;
@@ -320,7 +333,7 @@ function missionStep(dt){
    }else{
      addMoney(m.reward);toast(`Job done! +$${m.reward}`);sndMission();
      S.mission=null;beacon.visible=false;
-     $('missionTitle').textContent='Free Roam';$('missionText').textContent='Press M for another job.';$('missionDist').textContent='';
+     $('missionTitle').textContent='Free Roam';$('missionText').textContent=IS_TOUCH?'Tap 🎯 JOB for another job.':'Press M for another job.';$('missionDist').textContent='';
    }
  }
 }
@@ -338,9 +351,11 @@ function collide(pos,radius){
  return false;
 }
 function inputVec(){
- let x=0,y=0;
+ let x=joyX,y=joyY;
  if(keys.KeyW||keys.ArrowUp)y+=1; if(keys.KeyS||keys.ArrowDown)y-=1;
  if(keys.KeyA||keys.ArrowLeft)x-=1; if(keys.KeyD||keys.ArrowRight)x+=1;
+ const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}
+ if(Math.abs(x)<.12)x=0;if(Math.abs(y)<.12)y=0;
  return{x,y};
 }
 let crashCooldown=0;
@@ -348,7 +363,7 @@ function updatePlayer(dt){
  const inp=inputVec();
  if(S.mode==='foot'){
    const sprint=keys.ShiftLeft||keys.ShiftRight;
-   const speed=sprint?9.5:5.2;
+   const speed=(sprint?9.5:5.2)*clamp(Math.hypot(inp.x,inp.y),.35,1);
    if(inp.x||inp.y){
      const camYaw=Math.atan2(camera.position.x-player.position.x,camera.position.z-player.position.z);
      const target=camYaw+Math.atan2(inp.x,inp.y)+Math.PI;
@@ -366,7 +381,7 @@ function updatePlayer(dt){
    player.rotation.y=player.userData.heading;
    collide(player.position,.55);
    const nearCar=dist2(player.position,playerCar.position)<16;
-   prompt(nearCar?'Press F / 🚗 to drive':'');
+   prompt(nearCar?(IS_TOUCH?'Tap 🚗 CAR to drive':'Press F to drive'):'');
    $('speed').innerHTML='0 <small>km/h</small>';$('modeLabel').textContent='ON FOOT';
    if(engineGain)engineGain.gain.value*=0.9;
  }else{
@@ -398,7 +413,7 @@ function updatePlayer(dt){
      u.speed*=-.28;
    }
    player.position.copy(playerCar.position);
-   prompt('F = exit car · C = camera · H = horn');
+   prompt(IS_TOUCH?'🚗 exit · 🎥 camera · 🎯 job':'F = exit car · C = camera · H = horn');
    $('speed').innerHTML=Math.round(Math.abs(u.speed)*3.6)+' <small>km/h</small>';
    $('modeLabel').textContent=boost?'🚀 BOOST':'DRIVING';
    if(engineOsc&&S.sound){engineOsc.frequency.value=52+Math.abs(u.speed)*3.4+(boost?26:0);
@@ -624,25 +639,78 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyP'||e.code==='Escape')togglePause();
 });
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);});
+function onResize(){
+ const w=viewW(),h=viewH();if(!w||!h)return;
+ camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+ const hint=$('rotateHint');
+ if(hint&&IS_TOUCH&&S.playing&&h>w){hint.classList.remove('hidden');
+   clearTimeout(hint._h);hint._h=setTimeout(()=>hint.classList.add('hidden'),3500);}
+ else if(hint)hint.classList.add('hidden');
+}
+addEventListener('resize',onResize);
+addEventListener('orientationchange',()=>setTimeout(onResize,60));
+if(window.visualViewport)visualViewport.addEventListener('resize',onResize);
 const cvs=$('game');
-cvs.addEventListener('pointerdown',e=>{dragging=true;lastPX=e.clientX;lastPY=e.clientY;});
-addEventListener('pointermove',e=>{if(!dragging)return;
+let lookPointer=null;
+cvs.addEventListener('pointerdown',e=>{dragging=true;lookPointer=e.pointerId;lastPX=e.clientX;lastPY=e.clientY;
+ try{cvs.setPointerCapture(e.pointerId);}catch(_){}});
+addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==lookPointer)return;
  lookYaw-=(e.clientX-lastPX)*.005*S.sens;
  lookPitch=clamp(lookPitch-(e.clientY-lastPY)*.003,-.5,.7);
  lastPX=e.clientX;lastPY=e.clientY;});
-addEventListener('pointerup',()=>dragging=false);
-document.querySelectorAll('#touch button[data-k]').forEach(b=>{
- const map={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'};
- const on=e=>{e.preventDefault();keys[map[b.dataset.k]]=true;};
- const off=e=>{e.preventDefault();keys[map[b.dataset.k]]=false;};
- b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off);
- b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off);
+const endLook=e=>{if(e.pointerId===lookPointer){dragging=false;lookPointer=null;}};
+addEventListener('pointerup',endLook);addEventListener('pointercancel',endLook);
+// stop page scroll / pinch-zoom / double-tap zoom while playing (panels may scroll)
+document.addEventListener('touchmove',e=>{
+ if(e.target.closest&&e.target.closest('.panel'))return;
+ if(S.playing)e.preventDefault();
+},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>{if(S.playing)e.preventDefault();});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&S.playing&&!S.paused)togglePause();
+ Object.keys(keys).forEach(k=>keys[k]=false);joyX=joyY=0;resetJoyKnob();
 });
-$('tEnter').onclick=()=>toggleCar();
-$('tHorn').onclick=()=>sndHorn();
-$('tCam').onclick=()=>{S.cam=(S.cam+1)%3;};
+function bindHold(el,code){
+ const on=e=>{e.preventDefault();e.stopPropagation();keys[code]=true;el.classList.add('active');
+   try{el.setPointerCapture(e.pointerId);}catch(_){}};
+ const off=e=>{e.preventDefault();keys[code]=false;el.classList.remove('active');};
+ el.addEventListener('pointerdown',on);
+ el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);
+ el.addEventListener('lostpointercapture',off);
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+const KEYMAP={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'};
+document.querySelectorAll('#touch button[data-k]').forEach(b=>bindHold(b,KEYMAP[b.dataset.k]));
+document.querySelectorAll('#touch button[data-hold]').forEach(b=>bindHold(b,b.dataset.hold));
+function bindTap(id,fn){const el=$(id);if(!el)return;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('active');fn();});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>
+   el.addEventListener(ev,()=>el.classList.remove('active')));
+}
+bindTap('tEnter',()=>toggleCar());
+bindTap('tHorn',()=>sndHorn());
+bindTap('tCam',()=>{S.cam=(S.cam+1)%3;toast(['🎥 Chase cam','🎥 Far cam','🎥 Hood cam'][S.cam],'#aee9ff');});
+bindTap('tMission',()=>{if(!S.mission)newMission();else toast('Finish the current job first','#ffb300');});
+bindTap('tPause',()=>togglePause());
+/* virtual joystick: walk on foot, steer + throttle in car */
+const joyEl=$('joy'),joyKnob=$('joyKnob');let joyPointer=null;
+function resetJoyKnob(){if(joyKnob)joyKnob.style.transform='translate(-50%,-50%)';}
+function joyMove(e){
+ const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+ const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+ joyX=dx;joyY=-dy;
+ joyKnob.style.transform=`translate(calc(-50% + ${dx*36}px),calc(-50% + ${dy*36}px))`;
+}
+if(joyEl){
+ joyEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+   joyPointer=e.pointerId;try{joyEl.setPointerCapture(e.pointerId);}catch(_){}joyMove(e);});
+ joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();joyMove(e);}});
+ const joyEnd=e=>{if(e.pointerId===joyPointer){joyPointer=null;joyX=joyY=0;resetJoyKnob();}};
+ joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+}
 function togglePause(){ if(!S.playing)return;S.paused=!S.paused;
  $('pause').classList.toggle('hidden',!S.paused);
  if(engineGain&&S.paused)engineGain.gain.value=0;}
@@ -674,27 +742,38 @@ async function enableGyro(){
      const r=await DeviceOrientationEvent.requestPermission();
      if(r!=='granted'){toast('Gyro permission denied','#ff5252');return false;}
    }
-   S.gyro=true;$('sGyro').checked=true;
-   toast('🧭 Gyro steering ON — tilt to steer','#00e5ff');
+   S.gyro=true;gyroNeutral=null;$('sGyro').checked=true;
+   toast('🧭 Gyro ON — hold steady to calibrate, then tilt','#00e5ff');
    return true;
  }catch(e){toast('Gyro not available on this device','#ff5252');return false;}
 }
 $('gyroBtn').onclick=enableGyro;
 addEventListener('deviceorientation',e=>{
  if(!S.gyro||e.gamma===null)return;
- // gamma = left/right tilt in portrait; use beta in landscape
- const landscape=Math.abs(innerWidth)>Math.abs(innerHeight);
- const tilt=landscape?e.beta:e.gamma;
- gyroSteer=clamp((tilt||0)/28,-1,1);
+ const angle=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+ let tilt;
+ if(angle===90)tilt=-(e.beta||0);
+ else if(angle===-90||angle===270)tilt=(e.beta||0);
+ else if(Math.abs(innerWidth)>Math.abs(innerHeight))tilt=-(e.beta||0);
+ else tilt=e.gamma||0;
+ if(gyroNeutral===null){gyroNeutral=tilt;return;} // calibrate to how you hold it
+ const rel=tilt-gyroNeutral;
+ gyroSteer=Math.abs(rel)<2.5?0:clamp(rel/26,-1,1); // deadzone
 });
-$('playBtn').onclick=()=>{
+function syncSettingsUI(){
+ $('sQuality').value=S.quality;$('sShadows').checked=S.shadows;
+ $('sTraffic').value=Math.round(S.traffic*100);$('trafVal').textContent=Math.round(S.traffic*100)+'%';
+ $('sPeds').value=Math.round(S.peds*100);$('pedVal').textContent=Math.round(S.peds*100)+'%';
+}
+$('playBtn').addEventListener('click',()=>{
  initAudio();if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
  $('menu').classList.add('hidden');$('hud').classList.remove('hidden');
- if('ontouchstart' in window)$('touch').classList.remove('hidden');
- S.playing=true;S.paused=false;updateBars();renderStars();
+ if(IS_TOUCH)$('touch').classList.remove('hidden');
+ S.playing=true;S.paused=false;updateBars();renderStars();onResize();
  toast('Welcome to Neon City, XIFAN 🌆','#ffb300');
- setTimeout(()=>{if(!S.mission)toast('Press M for a job · F to drive','#aee9ff');},2600);
-};
-buildCity();updateBars();renderStars();
+ setTimeout(()=>{if(!S.mission&&S.playing)
+   toast(IS_TOUCH?'Joystick to move · 🚗 car · 🎯 job':'Press M for a job · F to drive','#aee9ff');},2600);
+});
+buildCity();updateBars();renderStars();syncSettingsUI();onResize();
 camera.position.set(16,9,26);camera.lookAt(0,2,0);
 requestAnimationFrame(loop);

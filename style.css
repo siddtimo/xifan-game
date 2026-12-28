@@ -67,3 +67,76 @@ button.primary{display:block;width:100%;font-size:22px;padding:16px;background:l
   #logo{font-size:20px}#money{font-size:19px}#stars{font-size:17px}
   #stats{bottom:calc(190px + env(safe-area-inset-bottom))}
 }
+
+/* ===== Mobile / tablet playability layer (iPhone + iPad Safari) ===== */
+html,body{height:100dvh;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game{touch-action:none}
+#menu,#settings,#pause,#wasted{height:100dvh;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.panel{touch-action:pan-y;-webkit-overflow-scrolling:touch;max-height:calc(100dvh - 24px)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#touch{touch-action:none}
+#touch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;padding:0}
+#touch button small{font-size:9px;font-weight:900;letter-spacing:1px;opacity:.85}
+#touch button.active{background:rgba(255,46,136,.75)!important;transform:scale(.94)}
+#joy{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));
+ width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
+ background:radial-gradient(circle,rgba(255,255,255,.07) 0 38%,rgba(10,14,30,.45) 39%);pointer-events:auto;touch-action:none;backdrop-filter:blur(3px)}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+ transform:translate(-50%,-50%);background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);
+ box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+#joyLabel{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:9px;font-weight:900;letter-spacing:2px;opacity:.7;pointer-events:none}
+.pedals{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+#touch .pedal{width:84px;height:84px;border-radius:22px;font-size:30px}
+#touch .pedal.gas{background:rgba(0,150,70,.5)} #touch .pedal.brake{background:rgba(190,30,50,.5)}
+.steerBtns{position:absolute;left:calc(162px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));
+ display:flex;gap:10px;pointer-events:auto}
+.steerBtns button{width:58px;height:58px;font-size:22px}
+.tcluster.actions{right:calc(112px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+ display:grid;grid-template-columns:repeat(2,56px);gap:10px}
+.tcluster.actions button{width:56px;height:56px;font-size:21px}
+#tPause{position:absolute;top:calc(52px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));
+ width:48px;height:48px;font-size:20px;pointer-events:auto}
+#rotateHint{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
+ z-index:11;background:rgba(0,0,0,.72);padding:8px 14px;border-radius:18px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
+@media (pointer:coarse){
+  #crosshair{display:none}
+  #prompt{bottom:auto;top:21%;font-size:14px;max-width:92vw;white-space:normal;text-align:center}
+  #toast{font-size:20px;white-space:normal;width:92vw}
+}
+@media (max-width:900px){
+  #minimap{width:104px;height:104px;left:12px;bottom:auto;top:calc(112px + env(safe-area-inset-top))}
+  #mission{top:calc(50px + env(safe-area-inset-top));left:12px;max-width:min(300px,58vw);padding:7px 10px}
+  #mission b{font-size:13px}#mission span{font-size:12px}
+  #stats{right:12px;bottom:auto;top:calc(108px + env(safe-area-inset-top))}
+  #speed{font-size:30px}.track{width:96px}
+  #logo{font-size:19px;letter-spacing:2px}#money{font-size:18px}#stars{font-size:16px;letter-spacing:1px}
+  #clock{font-size:13px;padding:3px 7px}#topbar{gap:9px;left:12px;right:12px}
+  .panel{padding:20px 18px}.panel h1{font-size:clamp(42px,13vw,64px);letter-spacing:5px}
+  .desc{font-size:14px;margin-bottom:14px}button.primary{font-size:20px;padding:15px}
+  .row button{min-width:0;flex:1 1 30%;padding:12px 6px;font-size:13px}
+  #wasted h1{font-size:clamp(44px,14vw,72px);letter-spacing:6px}
+}
+@media (max-width:560px) and (orientation:portrait){
+  #joy{width:118px;height:118px;left:14px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  .steerBtns{display:none} /* joystick steers in portrait; frees space */
+  .tcluster.actions{right:calc(104px + env(safe-area-inset-right));grid-template-columns:repeat(2,50px);gap:8px}
+  .tcluster.actions button{width:50px;height:50px;font-size:19px}
+  #touch .pedal{width:76px;height:76px}
+  #minimap{width:88px;height:88px;top:calc(122px + env(safe-area-inset-top))}
+  #stats{display:none} /* speed/HP crowd portrait; HUD top bar remains */
+  #mission{max-width:62vw}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .panel{padding:14px 18px}.panel h1{font-size:40px}.desc{display:none}.sub{margin:2px 0 8px}
+  button.primary{padding:11px;font-size:18px;margin-bottom:8px}.foot{display:none}
+  #settings label{margin:8px 0}
+  #joy{width:108px;height:108px;bottom:12px}.steerBtns{left:138px;bottom:14px}
+  .steerBtns button{width:50px;height:50px}
+  #touch .pedal{width:68px;height:68px}.pedals{bottom:12px;gap:8px}
+  .tcluster.actions{bottom:12px;grid-template-columns:repeat(3,50px)}
+  .tcluster.actions button{width:50px;height:50px}
+  #minimap{width:92px;height:92px;top:calc(104px + env(safe-area-inset-top))}
+  #stats{top:calc(100px + env(safe-area-inset-top))}#speed{font-size:26px}
+}
+@media (pointer:coarse){#settings select,#settings input{font-size:16px} /* stops iOS focus zoom */}
