@@ -1,5 +1,5 @@
 /* XIFAN PWA service worker — offline app shell, stale-while-revalidate assets. */
-const CACHE = 'xifan-v1';
+const CACHE = 'xifan-v2';
 const SHELL = ['./','index.html','style.css','game.js','pwa.js','manifest.webmanifest',
  'src/core/state.js','src/character/controller.js','src/vehicle/vehicle.js',
  'src/traffic/traffic-ai.js','src/world/streaming.js','src/wanted/wanted-system.js',

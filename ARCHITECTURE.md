@@ -104,7 +104,7 @@ the honest web equivalent of each layer:
 | Core engine (RAGE) | Three.js (WebGL) + modular `src/` systems, composition root `game.js` |
 | Runtime languages (C++/HLSL/Assembly) | JavaScript + GLSL via Three.js shaders/materials, ACES tone mapping |
 | World streaming (NVMe + Simulation LOD) | `src/world/streaming.js` distance culling (240–600 m by quality) + instancing; service-worker cache for instant repeat loads |
-| Graphics/upscaling (hybrid RT + PSSR) | Fake bloom glow sprites, wet-road sheen, fog, colour-grade presets, pixel-ratio scaling by quality (no ray tracing) |
+| Graphics/upscaling (hybrid RT + PSSR) | PBR-ish standard/physical materials (clearcoat paint, reflective glass), procedural canvas textures + bump, fake neon-city cubemap env reflections, sun/halo sky shader, soft shadow map + blob contact shadows, fake bloom, fog, ACES + colour-grade presets, speed FOV/streaks; quality presets scale pixel ratio/shadow size/anisotropy/env intensity/fog/detail (no ray tracing) |
 | Physics/animation (Euphoria-style) | Arcade vehicle model `src/vehicle/`, character controller `src/character/`, simple collision/sparks (no ragdoll yet) |
 | 3D art & MoCap (Maya/Houdini) | Procedural geometry + original canvas-texture billboards/posters, generated icons |
 | Internal tools (Python/C#) | Node syntax/headless module tests, Python icon generation |

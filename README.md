@@ -9,6 +9,7 @@ Open the live Vercel link, tap **PLAY**, and you're in.
 
 ## Features
 - 🏙️ **Immersive 3D city** — detailed facades (shopfronts, awnings, billboards), neon glow, wet reflective roads, clouds, parks, ponds, mountains, fog
+- ✨ **Realistic render pass** — PBR-ish clearcoat car paint + reflective glass, procedural asphalt/concrete/glass/bark/leaf textures with bump, fake neon-city environment reflections, sun disc/halo sky shader, soft shadows, contact shadows, road arrows/edge lines/manholes, speed FOV kick + streaks (honest limit: stylised browser 3D, not GTA V/VI photorealism)
 - 🎡 **Landmarks** — rotating ferris wheel, animated fountain, giant X statue, arched bridge
 - 🎨 **Colour grades** — ACES tone mapping + Neon Night / Golden Hour / Cinematic / Vivid presets, film grain & vignette
 - 🚗 **Drive + walk** — animated door enter/exit, jump, smoothed character controller, arcade physics, boost, handbrake, 3 cameras
@@ -21,7 +22,7 @@ Open the live Vercel link, tap **PLAY**, and you're in.
 - 🌧️ **Weather** — toggle rain with fog (press **R**)
 - 🧭 **Gyroscope steering** — tilt your phone to steer (permission button in menu/settings)
 - 📱 **Touch controls** — on-screen pedals, steering, car/horn/camera buttons
-- ⚙️ **Full settings** — quality, FOV, sensitivity, traffic & pedestrian density, time of day, gyro, sound, shadows, rain, minimap
+- ⚙️ **Full settings** — quality (Low–Ultra: pixel ratio, shadows, anisotropy, reflections, fog), FOV, motion effects, sensitivity, traffic & pedestrian density, time of day, gyro, sound, shadows, rain, minimap
 - 🔊 **Synth sound** — engine, horn, sirens, cash and mission jingles via WebAudio (no audio files)
 - ❤️ HUD — health, armour, money, speedometer, clock, wanted stars
 
