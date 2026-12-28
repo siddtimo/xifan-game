@@ -1,5 +1,5 @@
 /* XIFAN PWA service worker — offline app shell, stale-while-revalidate assets. */
-const CACHE = 'xifan-v2';
+const CACHE = 'xifan-v3';
 const SHELL = ['./','index.html','style.css','game.js','pwa.js','manifest.webmanifest',
  'src/core/state.js','src/character/controller.js','src/vehicle/vehicle.js',
  'src/traffic/traffic-ai.js','src/world/streaming.js','src/wanted/wanted-system.js',
@@ -14,6 +14,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin === self.location.origin || url.hostname === 'cdnjs.cloudflare.com') {
+    const isCode = /\.(?:js|css|html|webmanifest)$/.test(url.pathname);
+    if (isCode) { // network-first: controls/code fixes land immediately, cache = offline fallback
+      e.respondWith(fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; }).catch(() => caches.match(req)));
+      return;
+    }
     e.respondWith(caches.match(req).then(hit => {
       const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; }).catch(() => hit);
       return hit || net;

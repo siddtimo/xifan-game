@@ -1106,7 +1106,7 @@ function inputVec(){
  if(keys.KeyW||keys.ArrowUp)y+=1; if(keys.KeyS||keys.ArrowDown)y-=1;
  if(keys.KeyA||keys.ArrowLeft)x-=1; if(keys.KeyD||keys.ArrowRight)x+=1;
  const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}
- if(Math.abs(x)<.12)x=0;if(Math.abs(y)<.12)y=0;
+ if(Math.abs(x)<.07)x=0;if(Math.abs(y)<.07)y=0;
  return{x,y};
 }
 let crashCooldown=0;
@@ -1443,8 +1443,11 @@ addEventListener('orientationchange',()=>setTimeout(onResize,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',onResize);
 const cvs=$('game');
 let lookPointer=null;
-cvs.addEventListener('pointerdown',e=>{dragging=true;lookPointer=e.pointerId;lastPX=e.clientX;lastPY=e.clientY;
- try{cvs.setPointerCapture(e.pointerId);}catch(_){}});
+cvs.addEventListener('pointerdown',e=>{if(lookPointer!==null)return;dragging=true;lookPointer=e.pointerId;lastPX=e.clientX;lastPY=e.clientY;});
+cvs.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(!t||lookPointer!==null)return;dragging=true;lookPointer='t'+t.identifier;lastPX=t.clientX;lastPY=t.clientY;},{passive:true});
+addEventListener('touchmove',e=>{if(!dragging)return;const t=[...e.changedTouches].find(x=>'t'+x.identifier===lookPointer);if(!t)return;lookYaw-=(t.clientX-lastPX)*.005*S.sens;lookPitch=clamp(lookPitch-(t.clientY-lastPY)*.003,-.5,.7);lastPX=t.clientX;lastPY=t.clientY;},{passive:true});
+const endLookTouch=e=>{if([...e.changedTouches].some(x=>'t'+x.identifier===lookPointer)){dragging=false;lookPointer=null;}};
+addEventListener('touchend',endLookTouch);addEventListener('touchcancel',endLookTouch);
 addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==lookPointer)return;
  lookYaw-=(e.clientX-lastPX)*.005*S.sens;
  lookPitch=clamp(lookPitch-(e.clientY-lastPY)*.003,-.5,.7);
@@ -1461,24 +1464,72 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>{if(S.playing)e.preventDefault();});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&S.playing&&!S.paused)togglePause();
- Object.keys(keys).forEach(k=>keys[k]=false);joyX=joyY=0;resetJoyKnob();
+ Object.keys(keys).forEach(k=>keys[k]=false);joyX=joyY=0;resetJoyKnob();document.querySelectorAll('#touch .active').forEach(el=>el.classList.remove('active'));
 });
+/* ---- Touch controls: pointer events + raw touch fallback (iOS Safari) ----
+   Safari quirks handled: no setPointerCapture (can drop holds), touch-action:none
+   in CSS (manipulation lets Safari steal the gesture -> pointercancel),
+   pointer+touch+click dedupe so CAR/JOB never double-fire, multi-touch by id. */
+let touchSeen=IS_TOUCH;
+function showTouchControls(){
+ touchSeen=true;document.body.classList.add('touch');
+ if(S.playing){const t=$('touch');if(t)t.classList.remove('hidden');}
+}
+if(IS_TOUCH)document.body.classList.add('touch');
+addEventListener('touchstart',()=>{if(!touchSeen||S.playing)showTouchControls();},{passive:true});
+function evtPoint(e){
+ if(e.changedTouches&&e.changedTouches[0])return e.changedTouches[0];
+ if(e.touches&&e.touches[0])return e.touches[0];
+ return e;
+}
+function evtId(e){
+ const t=(e.changedTouches&&e.changedTouches[0])||(e.touches&&e.touches[0]);
+ if(t)return 't'+t.identifier;
+ return 'p'+(e.pointerId!==undefined?e.pointerId:'mouse');
+}
 function bindHold(el,code){
- const on=e=>{e.preventDefault();e.stopPropagation();keys[code]=true;el.classList.add('active');
-   try{el.setPointerCapture(e.pointerId);}catch(_){}};
- const off=e=>{e.preventDefault();keys[code]=false;el.classList.remove('active');};
+ const active=new Set();
+ const on=e=>{
+   const id=evtId(e);
+   if(active.has(id))return;
+   if(e.cancelable)e.preventDefault();
+   e.stopPropagation();
+   active.add(id);keys[code]=true;el.classList.add('active');
+ };
+ const off=e=>{
+   const id=evtId(e);
+   if(e.type==='blur'||e.type==='pointercancel'||e.type==='touchcancel')active.clear();
+   else active.delete(id);
+   if(active.size===0){keys[code]=false;el.classList.remove('active');}
+ };
  el.addEventListener('pointerdown',on);
- el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);
- el.addEventListener('lostpointercapture',off);
+ el.addEventListener('touchstart',on,{passive:false});
+ el.addEventListener('mousedown',on);
+ ['pointerup','pointercancel','touchend','touchcancel','mouseup','mouseleave'].forEach(ev=>
+   el.addEventListener(ev,off,{passive:false}));
+ addEventListener('pointerup',off);addEventListener('pointercancel',off);
+ addEventListener('touchend',off,{passive:true});addEventListener('touchcancel',off,{passive:true});
+ addEventListener('blur',off);
  el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 const KEYMAP={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'};
 document.querySelectorAll('#touch button[data-k]').forEach(b=>bindHold(b,KEYMAP[b.dataset.k]));
 document.querySelectorAll('#touch button[data-hold]').forEach(b=>bindHold(b,b.dataset.hold));
 function bindTap(id,fn){const el=$(id);if(!el)return;
- el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('active');fn();});
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>
-   el.addEventListener(ev,()=>el.classList.remove('active')));
+ let last=0;
+ const fire=e=>{
+   const now=Date.now();
+   if(now-last<650)return; // pointerdown+touchstart+click = one tap
+   last=now;
+   if(e.cancelable)e.preventDefault();
+   e.stopPropagation();
+   el.classList.add('active');fn();
+   setTimeout(()=>el.classList.remove('active'),180);
+ };
+ el.addEventListener('pointerdown',fire);
+ el.addEventListener('touchstart',fire,{passive:false});
+ el.addEventListener('click',fire);
+ el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 bindTap('tEnter',()=>toggleCar());
 bindTap('tHorn',()=>sndHorn());
@@ -1489,18 +1540,44 @@ bindTap('tPause',()=>togglePause());
 const joyEl=$('joy'),joyKnob=$('joyKnob');let joyPointer=null;
 function resetJoyKnob(){if(joyKnob)joyKnob.style.transform='translate(-50%,-50%)';}
 function joyMove(e){
+ const p=evtPoint(e);if(!p||p.clientX===undefined)return;
  const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+ let dx=(p.clientX-cx)/(r.width/2),dy=(p.clientY-cy)/(r.height/2);
  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
  joyX=dx;joyY=-dy;
- joyKnob.style.transform=`translate(calc(-50% + ${dx*36}px),calc(-50% + ${dy*36}px))`;
+ const travel=Math.max(30,r.width/2-24);
+ joyKnob.style.transform=`translate(calc(-50% + ${dx*travel}px),calc(-50% + ${dy*travel}px))`;
 }
 if(joyEl){
- joyEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
-   joyPointer=e.pointerId;try{joyEl.setPointerCapture(e.pointerId);}catch(_){}joyMove(e);});
- joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();joyMove(e);}});
- const joyEnd=e=>{if(e.pointerId===joyPointer){joyPointer=null;joyX=joyY=0;resetJoyKnob();}};
- joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+ const joyStart=e=>{
+   if(joyPointer!==null)return;
+   if(e.cancelable)e.preventDefault();
+   e.stopPropagation();
+   joyPointer=evtId(e);joyEl.classList.add('active');joyMove(e);
+ };
+ const joyDrag=e=>{
+   if(joyPointer===null||evtId(e)!==joyPointer)return;
+   if(e.cancelable)e.preventDefault();
+   joyMove(e);
+ };
+ const joyEnd=e=>{
+   if(joyPointer===null)return;
+   if(e.type!=='blur'&&evtId(e)!==joyPointer)return;
+   joyPointer=null;joyX=joyY=0;resetJoyKnob();joyEl.classList.remove('active');
+ };
+ joyEl.addEventListener('pointerdown',joyStart);
+ joyEl.addEventListener('touchstart',joyStart,{passive:false});
+ joyEl.addEventListener('mousedown',joyStart);
+ joyEl.addEventListener('pointermove',joyDrag);
+ joyEl.addEventListener('touchmove',joyDrag,{passive:false});
+ addEventListener('pointermove',joyDrag);
+ addEventListener('touchmove',joyDrag,{passive:false});
+ ['pointerup','pointercancel','touchend','touchcancel','mouseup'].forEach(ev=>{
+   joyEl.addEventListener(ev,joyEnd,{passive:false});
+   addEventListener(ev,joyEnd,{passive:true});
+ });
+ addEventListener('blur',joyEnd);
+ joyEl.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function togglePause(){ if(!S.playing)return;S.paused=!S.paused;
  $('pause').classList.toggle('hidden',!S.paused);
@@ -1559,15 +1636,21 @@ function syncSettingsUI(){
  $('sTraffic').value=Math.round(S.traffic*100);$('trafVal').textContent=Math.round(S.traffic*100)+'%';
  $('sPeds').value=Math.round(S.peds*100);$('pedVal').textContent=Math.round(S.peds*100)+'%';
 }
-$('playBtn').addEventListener('click',()=>{
+let gameStarted=false;
+function startGame(e){
+ if(gameStarted)return;gameStarted=true;
+ if(e&&(e.type==='touchstart'||e.pointerType==='touch'||e.pointerType==='pen'))touchSeen=true;
  initAudio();if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
  $('menu').classList.add('hidden');$('hud').classList.remove('hidden');
- if(IS_TOUCH)$('touch').classList.remove('hidden');
+ document.body.classList.add('playing');
+ if(touchSeen||IS_TOUCH)showTouchControls();
  S.playing=true;S.paused=false;updateBars();renderStars();onResize();
  toast('Welcome to Neon City, XIFAN 🌆','#ffb300');
  setTimeout(()=>{if(!S.mission&&S.playing)
-   toast(IS_TOUCH?'Joystick to move · 🚗 car · 🎯 job':'Press M for a job · F to drive','#aee9ff');},2600);
-});
+   toast(touchSeen?'Joystick to move · GAS pedal · 🚗 car':'Press M for a job · F to drive','#aee9ff');},2600);
+}
+['pointerup','touchend','click'].forEach(ev=>
+ $('playBtn').addEventListener(ev,startGame,{passive:true}));
 buildCity();streamer=new XIFAN.WorldStreaming(64);streamer.registerAll(buildings);updateBars();renderStars();syncSettingsUI();onResize();
 camera.position.set(16,9,26);camera.lookAt(0,2,0);
 requestAnimationFrame(loop);
