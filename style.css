@@ -140,3 +140,22 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #stats{top:calc(100px + env(safe-area-inset-top))}#speed{font-size:26px}
 }
 @media (pointer:coarse){#settings select,#settings input{font-size:16px} /* stops iOS focus zoom */}
+
+/* ===== 3D blended art: colour grade, grain, vignette ===== */
+#grade{position:fixed;inset:0;pointer-events:none;z-index:2;mix-blend-mode:soft-light;opacity:.85;
+ background:linear-gradient(180deg,rgba(0,229,255,.55),transparent 38%,transparent 62%,rgba(255,46,136,.6))}
+#grain{position:fixed;inset:-60px;pointer-events:none;z-index:3;opacity:.16;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+ animation:grainShift .9s steps(4) infinite}
+@keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-22px,14px)}50%{transform:translate(16px,-20px)}75%{transform:translate(-12px,-8px)}100%{transform:translate(0,0)}}
+body[data-grade="golden"] #grade{background:linear-gradient(180deg,rgba(255,170,60,.65),transparent 42%,transparent 60%,rgba(150,40,90,.55))}
+body[data-grade="cine"] #grade{background:linear-gradient(180deg,rgba(40,110,130,.6),transparent 40%,transparent 58%,rgba(10,30,50,.7))}
+body[data-grade="vivid"] #grade{background:linear-gradient(180deg,rgba(0,255,200,.5),transparent 36%,transparent 62%,rgba(255,0,200,.55))}
+body[data-grade="cine"] #vignette{background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,8,.78) 100%)}
+body[data-grade="golden"] #vignette{background:radial-gradient(ellipse at center,transparent 55%,rgba(40,10,0,.6) 100%)}
+body[data-grade="vivid"] #vignette{background:radial-gradient(ellipse at center,transparent 62%,rgba(10,0,30,.45) 100%)}
+#vignette{z-index:4}#damage{z-index:5}
+.panel{border:1px solid rgba(255,120,200,.35);
+ box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 42px rgba(255,46,136,.22),inset 0 0 60px rgba(0,229,255,.06)}
+#logo,#stars,#money{text-shadow:0 0 14px rgba(255,46,136,.45),0 2px 6px #000}
+@media (prefers-reduced-motion:reduce){#grain{animation:none}}

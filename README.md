@@ -8,8 +8,10 @@ An original, high-end **browser open-world game** built with Three.js. Explore N
 Open the live Vercel link, tap **PLAY**, and you're in.
 
 ## Features
-- 🏙️ **Immersive 3D city** — procedural buildings with lit windows, neon signs, parks, ponds, street lights, trees, mountains, fog
-- 🚗 **Drive + walk** — enter/exit your car, arcade physics, boost, handbrake, 3 cameras (chase / far / hood)
+- 🏙️ **Immersive 3D city** — detailed facades (shopfronts, awnings, billboards), neon glow, wet reflective roads, clouds, parks, ponds, mountains, fog
+- 🎡 **Landmarks** — rotating ferris wheel, animated fountain, giant X statue, arched bridge
+- 🎨 **Colour grades** — ACES tone mapping + Neon Night / Golden Hour / Cinematic / Vivid presets, film grain & vignette
+- 🚗 **Drive + walk** — animated door enter/exit, jump, smoothed character controller, arcade physics, boost, handbrake, 3 cameras
 - 🚦 **Living world** — AI traffic that brakes for you, pedestrians who flee, police chases
 - ⭐ **Wanted system** — hit-and-runs raise your stars; lose the cops to cool down, get busted if you stop
 - 💼 **Missions** — taxi runs, package deliveries, street sprints, cash drops with timers & payouts (press **M**)
@@ -28,7 +30,7 @@ Open the live Vercel link, tap **PLAY**, and you're in.
 |---|---|
 | WASD / Arrows | Move / drive |
 | Shift | Sprint / boost |
-| Space | Handbrake |
+| Space | Handbrake / jump |
 | F | Enter / exit car |
 | C | Camera |
 | H | Horn |
@@ -42,6 +44,7 @@ Mobile: touch pedals + tilt steering.
 
 ## Tech
 - Three.js (CDN) + vanilla JS, HTML, CSS — zero build step
+- Modular architecture (`src/` — character, vehicle, traffic AI, world streaming, wanted) — see [ARCHITECTURE.md](ARCHITECTURE.md)
 - Static site, deployed on Vercel (free Hobby plan)
 - Procedural everything: city, textures, sounds — no external assets
 

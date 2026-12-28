@@ -9,7 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head><body>
 <canvas id="game"></canvas>
-<div id="vignette"></div><div id="damage"></div>
+<div id="grade"></div><div id="grain"></div><div id="vignette"></div><div id="damage"></div>
 
 <div id="hud" class="hidden">
   <div id="topbar">
@@ -78,6 +78,8 @@
     <h2>⚙ Settings</h2>
     <label>Graphics quality
       <select id="sQuality"><option value="low">Low (fast)</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+    <label>Colour grade
+      <select id="sGrade"><option value="neon" selected>🌆 Neon Night</option><option value="golden">🌇 Golden Hour</option><option value="cine">🎬 Cinematic</option><option value="vivid">🌈 Vivid</option></select></label>
     <label>Field of view <span id="fovVal">68</span><input id="sFov" type="range" min="50" max="100" value="68"></label>
     <label>Steering sensitivity <span id="sensVal">1.0</span><input id="sSens" type="range" min="40" max="200" value="100"></label>
     <label>Traffic density <span id="trafVal">60%</span><input id="sTraffic" type="range" min="0" max="100" value="60"></label>
@@ -90,6 +92,7 @@
       <label><input type="checkbox" id="sRain"> Rain</label>
       <label><input type="checkbox" id="sCycle" checked> Day/night cycle</label>
       <label><input type="checkbox" id="sMinimap" checked> Minimap</label>
+      <label><input type="checkbox" id="sEffects" checked> Glow &amp; particles</label>
     </div>
     <div class="row"><button id="settingsClose" class="primary">Done</button></div>
   </div>
@@ -104,5 +107,11 @@
 
 <div id="wasted" class="hidden"><h1>WASTED</h1><p id="wastedText"></p><button id="wastedBtn" class="primary">Respawn</button></div>
 
+<script src="src/core/state.js"></script>
+<script src="src/character/controller.js"></script>
+<script src="src/vehicle/vehicle.js"></script>
+<script src="src/traffic/traffic-ai.js"></script>
+<script src="src/world/streaming.js"></script>
+<script src="src/wanted/wanted-system.js"></script>
 <script src="game.js"></script>
 </body></html>
